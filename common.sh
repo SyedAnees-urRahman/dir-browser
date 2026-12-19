@@ -4,8 +4,8 @@ export CHROMIUM_SOURCE=https://chromium.googlesource.com/chromium/src.git # http
 export DEBIAN_FRONTEND=noninteractive
 
 replace() {
-    export org=$2 new=$3
-    find $1 -type f -exec sed -i 's@'$org'@'$new'@g' {} \;
+    export org="$2" new="$3"
+    find "$1" -type f -exec sed -i "s@$org@$new@g" {} \;
 }
 
 install_deps() {
@@ -30,9 +30,9 @@ fetch_chromium() {
     rm -rf $SCRIPT_DIR/vanadium/patches/*component-updates.patch
     rm -rf $SCRIPT_DIR/vanadium/patches/*{pdf,PDF,for-content-public,toolbar-button,configs-from-config-app,config-app-parsing,new-tab-card,predictive-back}*.patch
     # rm -rf $SCRIPT_DIR/vanadium/patches/*crashpad*.patch
-    replace "$SCRIPT_DIR/vanadium/patches" "VANADIUM" "TITANIUM"
-    replace "$SCRIPT_DIR/vanadium/patches" "Vanadium" "Titanium"
-    replace "$SCRIPT_DIR/vanadium/patches" "vanadium" "titanium"
+    replace "$SCRIPT_DIR/vanadium/patches" "VANADIUM" "DIR"
+    replace "$SCRIPT_DIR/vanadium/patches" "Vanadium" "DIR Browser"
+    replace "$SCRIPT_DIR/vanadium/patches" "vanadium" "dirbrowser"
     git am --whitespace=nowarn --keep-non-patch $SCRIPT_DIR/vanadium/patches/*.patch
 }
 
@@ -42,9 +42,18 @@ sync_chromium() {
 }
 
 set_keys() {
+    # DIR Browser keys
     mkdir -p $SCRIPT_DIR/keys
-    echo $LOCAL_TEST_JKS | base64 -d > $SCRIPT_DIR/keys/local.properties
-    echo $STORE_TEST_JKS | base64 -d > $SCRIPT_DIR/keys/test.jks
+    if [ -z "$STORE_TEST_JKS" ]; then
+        keytool -genkeypair -v -keystore $SCRIPT_DIR/keys/test.jks -alias dirbrowser -keyalg RSA -keysize 2048 -validity 10000 -storepass dirbrowser-test -keypass dirbrowser-test -dname "CN=DIR Browser"
+        echo 'keyAlias=dirbrowser' > $SCRIPT_DIR/keys/local.properties
+        echo 'keyPassword=dirbrowser-test' >> $SCRIPT_DIR/keys/local.properties
+        echo 'storePassword=dirbrowser-test' >> $SCRIPT_DIR/keys/local.properties
+    else
+        echo $LOCAL_TEST_JKS | base64 -d > $SCRIPT_DIR/keys/local.properties
+        echo $STORE_TEST_JKS | base64 -d > $SCRIPT_DIR/keys/test.jks
+    fi
+    # test.jks is written in the branch above
     unset LOCAL_TEST_JKS
     unset STORE_TEST_JKS
 }

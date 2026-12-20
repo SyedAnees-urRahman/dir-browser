@@ -23,7 +23,8 @@ jobs:
       CCACHE_MAXSIZE: 8G
       CCACHE_COMPRESS: "true"
       CCACHE_NOHASHDIR: "true"
-      CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
+      CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime,modules
+      CCACHE_COMPILERCHECK: "content"
     steps:
       - uses: actions/checkout@v5
         with:
@@ -54,7 +55,7 @@ jobs:
             ccache-arm64-
 
       - name: ccache stats (start)
-        run: ccache -s || true
+        run: ccache -s -v || true
 
       - name: Update
         run: |
@@ -84,7 +85,7 @@ jobs:
       - name: ccache stats (end)
         if: always()
         run: |
-          ccache -s || true
+          ccache -s -v || true
           du -sh "$CCACHE_DIR" || true
           df -h /
 

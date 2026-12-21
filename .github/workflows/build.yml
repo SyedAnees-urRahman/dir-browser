@@ -25,6 +25,7 @@ jobs:
       CCACHE_NOHASHDIR: "true"
       CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime,modules
       CCACHE_COMPILERCHECK: "content"
+      CCACHE_STATS: "false"
     steps:
       - uses: actions/checkout@v5
         with:
@@ -92,9 +93,12 @@ jobs:
       - name: Quiesce ccache
         if: always()
         run: |
-          pkill -f ccache || true
-          pkill -f clang || true
-          sleep 5
+          pkill -9 -f siso || true
+          pkill -9 -f ninja || true
+          pkill -9 -f autoninja || true
+          pkill -9 -f clang || true
+          pkill -9 -f ccache || true
+          sleep 10
           sync
             
       - name: Save ccache

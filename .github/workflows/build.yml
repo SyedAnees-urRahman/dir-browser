@@ -25,7 +25,7 @@ jobs:
       CCACHE_NOHASHDIR: "true"
       CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime,modules
       CCACHE_COMPILERCHECK: "content"
-      CCACHE_STATS: "false"
+      CCACHE_NOSTATS: "true"
     steps:
       - uses: actions/checkout@v5
         with:

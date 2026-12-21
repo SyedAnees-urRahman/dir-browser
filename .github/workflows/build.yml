@@ -89,7 +89,15 @@ jobs:
           du -sh "$CCACHE_DIR" || true
           df -h /
 
-      - name: Save ccache
+      - name: Quiesce ccache
+        if: always()
+        run: |
+          pkill -f ccache || true
+          pkill -f clang || true
+          sleep 5
+          sync
+            
+        - name: Save ccache
         if: always()
         uses: actions/cache/save@v4
         with:
